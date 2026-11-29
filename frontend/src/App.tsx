@@ -8,6 +8,9 @@ import Track from '@/pages/Track'
 import SOS from '@/pages/SOS'
 import Report from '@/pages/Report'
 import Profile from '@/pages/Profile'
+import Privacy from '@/pages/Privacy'
+import Terms from '@/pages/Terms'
+import Support from '@/pages/Support'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const token = localStorage.getItem('bf_token')
@@ -19,9 +22,15 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Public Routes */}
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/support" element={<Support />} />
+
+        {/* Protected App Routes */}
         <Route
           element={
             <RequireAuth>
@@ -35,6 +44,7 @@ export default function App() {
           <Route path="/report" element={<Report />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

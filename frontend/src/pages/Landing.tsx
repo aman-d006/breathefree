@@ -236,15 +236,26 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Updated Footer with Working Links */}
       <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <img src="/lu-icon.svg" alt="" className="h-5 w-5 rounded-sm" />
-            <span className="text-sm font-medium text-foreground">Let'sUnhook</span>
+        <div className="mx-auto max-w-6xl px-4 py-10">
+          <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
+            
+            <div className="flex items-center gap-2">
+              <img src="/lu-icon.svg" alt="" className="h-6 w-6 rounded-md" />
+              <span className="text-lg font-bold text-foreground">Let'sUnhook</span>
+            </div>
+
+            <nav className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+              <Link to="/support" className="transition hover:text-primary">Support</Link>
+              <Link to="/privacy" className="transition hover:text-primary">Privacy Policy</Link>
+              <Link to="/terms" className="transition hover:text-primary">Terms of Service</Link>
+            </nav>
+
+            <p className="text-xs text-muted-foreground">
+              © {year} Let'sUnhook. Built for healthier lungs.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            © {year} Let'sUnhook. Built for healthier lungs.
-          </p>
         </div>
       </footer>
     </div>
