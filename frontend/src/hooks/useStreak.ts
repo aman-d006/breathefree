@@ -31,35 +31,41 @@ function isoDate(d = new Date()) {
   return `${y}-${m}-${day}`
 }
 
-function daysBetween(a: string, b: string) {
-  return Math.round(
-    (new Date(b + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) /
-      86_400_000,
-  )
-}
-
 export function useStreak(logs: DailyLog[]) {
   const [streak, setStreak] = useState<StreakState>(load)
 
   useEffect(() => {
+    if (!logs) return
+
     const today = isoDate()
+    // Find if there is a log for today
     const todayLog = logs.find((l) => l.date.slice(0, 10) === today)
+    
+    // If no log for today, the streak is effectively "paused" at whatever it was
     if (!todayLog) return
 
     const prev = load()
+    
+    // If we already credited today, just ensure state matches
     if (prev.lastDate === today) {
-      if (prev.count !== streak.count) setStreak(prev)
+      setStreak(prev)
       return
     }
 
+    // Determine new streak count
     let nextCount = 1
-    if (prev.lastDate) {
-      const gap = daysBetween(prev.lastDate, today)
-      nextCount = gap === 1 && todayLog.episodes === 0 ? prev.count + 1 : 1
-    }
-
     if (todayLog.episodes !== 0) {
+      // If they logged an episode today, streak is broken
       nextCount = 0
+    } else if (prev.lastDate) {
+      // Check if yesterday was logged
+      const yesterday = new Date()
+      yesterday.setDate(yesterday.getDate() - 1)
+      const yesterdayIso = isoDate(yesterday)
+      
+      if (prev.lastDate === yesterdayIso) {
+        nextCount = prev.count + 1
+      }
     }
 
     const next: StreakState = {
@@ -67,6 +73,7 @@ export function useStreak(logs: DailyLog[]) {
       best: Math.max(prev.best, nextCount),
       lastDate: today,
     }
+    
     save(next)
     setStreak(next)
   }, [logs])

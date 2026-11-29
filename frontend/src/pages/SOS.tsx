@@ -21,7 +21,6 @@ export default function SOS() {
   const [loading, setLoading] = useState(false)
   const [showAnswer, setShowAnswer] = useState(false)
 
-  // Fetch meme if the activity type requires it
   const fetchMeme = async () => {
     setMemeLoading(true)
     try {
@@ -43,7 +42,6 @@ export default function SOS() {
     setLoading(true)
     setShowAnswer(false)
     try {
-      // If it's a continuation, we pass the current (lower) craving as the new baseline
       const baseline = isContinuation ? currentCraving : initialCraving
       const { data } = await api.post<Activity>('/sos/recommend', {
         trigger,
@@ -59,7 +57,6 @@ export default function SOS() {
   }
 
   const submitRating = async () => {
-    // Record the session in the backend
     await api.post('/sos/complete', {
       trigger,
       craving_before: initialCraving,
@@ -69,7 +66,6 @@ export default function SOS() {
     setStage('result')
   }
 
-  // Helper to extract the answer from the riddle content if it exists
   const getSplitContent = (content: string) => {
     const answerRegex = /\(Answer:\s*(.*?)\)/i
     const match = content.match(answerRegex)
@@ -81,8 +77,6 @@ export default function SOS() {
     }
     return { question: content, answer: null }
   }
-
-  // --- STAGES ---
 
   if (stage === 'setup') {
     return (
@@ -247,7 +241,7 @@ export default function SOS() {
               </Button>
             )}
             <Link to="/dashboard">
-              <Button variant={isHighCraving ? 'outline' : 'default'} size="lg" className="w-full">
+              <Button variant={isHighCraving ? 'outline' : 'primary'} size="lg" className="w-full">
                 <X className="mr-2 h-4 w-4" /> End Session
               </Button>
             </Link>

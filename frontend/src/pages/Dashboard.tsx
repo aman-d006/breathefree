@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Flame, Activity, Target, LifeBuoy, PlusCircle, PiggyBank, Trophy, Info, ArrowRight
+  Flame, Activity, Target, LifeBuoy, PlusCircle, PiggyBank, Trophy
 } from 'lucide-react'
 import api, { type DailyLog, type User } from '@/lib/api'
 import { Card } from '@/components/ui/Card'
@@ -133,7 +133,7 @@ export default function Dashboard() {
               Tap SOS and get a 2-minute activity personalised for you.
             </p>
             <Link to="/sos">
-              <Button variant="secondary" className="mt-6 bg-white text-emerald-800 hover:bg-emerald-50">
+              <Button variant="outline" className="mt-6 bg-white text-emerald-800 hover:bg-emerald-50 border-none">
                 <LifeBuoy className="mr-2 h-4 w-4" /> Open Craving SOS
               </Button>
             </Link>
