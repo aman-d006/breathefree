@@ -42,7 +42,9 @@ export default function Report() {
     )
   }
 
-  if (!report) return <p className="p-6 text-rose-600 dark:text-rose-400">Could not load report.</p>
+  if (!report) {
+    return <p className="p-6 text-rose-600 dark:text-rose-400">Could not load report.</p>
+  }
 
   const lineData = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => ({
     day,
@@ -61,6 +63,7 @@ export default function Report() {
         <p className="mt-1 text-muted-foreground">Your last 7 days, at a glance.</p>
       </div>
 
+      {/* Top Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="text-center">
           <p className="text-sm text-muted-foreground">Total episodes</p>
@@ -82,12 +85,13 @@ export default function Report() {
         </Card>
       </div>
 
+      {/* Episodes Line Chart */}
       <Card>
         <h2 className="text-lg font-semibold text-foreground">Episodes over the week</h2>
         <div className="mt-4 h-64">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={lineData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" opacity={0.2} />
+              <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-border" />
               <XAxis dataKey="day" stroke="currentColor" className="text-muted-foreground text-xs" />
               <YAxis stroke="currentColor" className="text-muted-foreground text-xs" allowDecimals={false} />
               <Tooltip
@@ -95,6 +99,7 @@ export default function Report() {
                   backgroundColor: 'hsl(var(--card))',
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '0.5rem',
+                  color: 'hsl(var(--foreground))',
                 }}
                 itemStyle={{ color: 'hsl(var(--foreground))' }}
               />
@@ -111,6 +116,7 @@ export default function Report() {
       </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
+        {/* Triggers Pie Chart */}
         <Card>
           <h2 className="text-lg font-semibold text-foreground">Trigger breakdown</h2>
           {pieData.length === 0 ? (
@@ -129,6 +135,7 @@ export default function Report() {
                       backgroundColor: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',
                       borderRadius: '0.5rem',
+                      color: 'hsl(var(--foreground))',
                     }}
                     itemStyle={{ color: 'hsl(var(--foreground))' }}
                   />
@@ -138,6 +145,7 @@ export default function Report() {
           )}
         </Card>
 
+        {/* Progress Ring */}
         <Card className="flex flex-col items-center justify-center">
           <h2 className="text-lg font-semibold text-foreground">Progress score</h2>
           <div className="relative mt-4 h-40 w-40">

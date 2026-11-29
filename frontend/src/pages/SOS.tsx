@@ -1,24 +1,26 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Sparkles, CheckCircle2, RefreshCw } from 'lucide-react'
+import { Sparkles, RefreshCw, CheckCircle2, ArrowRight, X } from 'lucide-react'
 import api, { type Activity } from '@/lib/api'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import TriggerSelector from '@/components/TriggerSelector'
 
 type Meme = { title: string; url: string; postLink: string }
+type Stage = 'setup' | 'activity' | 'rating' | 'result'
 
 export default function SOS() {
+  const [stage, setStage] = useState<Stage>('setup')
   const [trigger, setTrigger] = useState<string>('')
-  const [cravingBefore, setCravingBefore] = useState(8)
+  const [initialCraving, setInitialCraving] = useState(8)
+  const [currentCraving, setCurrentCraving] = useState(8)
+  
   const [activity, setActivity] = useState<Activity | null>(null)
   const [meme, setMeme] = useState<Meme | null>(null)
-  const [cravingAfter, setCravingAfter] = useState(4)
-  const [done, setDone] = useState(false)
-  const [helped, setHelped] = useState<boolean | null>(null)
-  const [loading, setLoading] = useState(false)
   const [memeLoading, setMemeLoading] = useState(false)
+  const [loading, setLoading] = useState(false)
 
+  // Fetch meme if the activity type requires it
   const fetchMeme = async () => {
     setMemeLoading(true)
     try {
@@ -41,173 +43,191 @@ export default function SOS() {
     try {
       const { data } = await api.post<Activity>('/sos/recommend', {
         trigger,
-        craving_before: cravingBefore,
-        craving_after: cravingBefore,
+        craving_before: currentCraving,
+        craving_after: currentCraving,
       })
       setActivity(data)
+      setStage('activity')
     } finally {
       setLoading(false)
     }
   }
 
-  const complete = async () => {
-    const { data } = await api.post('/sos/complete', {
+  const submitRating = async () => {
+    // Record the session in the backend
+    await api.post('/sos/complete', {
       trigger,
-      craving_before: cravingBefore,
-      craving_after: cravingAfter,
-    })
-    setHelped(data.helped)
-    setDone(true)
+      craving_before: currentCraving,
+      craving_after: initialCraving, // We send the *current* state to the DB
+    }).catch(() => {}) // Ignore network errors for the session log
+    
+    setStage('result')
   }
 
-  if (done) {
+  const continueSession = () => {
+    // Loop back to get a new activity
+    setActivity(null)
+    setMeme(null)
+    setCurrentCraving(initialCraving) // Reset craving to the current lower level
+    getActivity()
+  }
+
+  // --- STAGES ---
+
+  if (stage === 'setup') {
     return (
-      <div className="max-w-2xl mx-auto space-y-6 text-center">
-        <Card className="p-10">
-          <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-500" />
-          <h1 className="mt-4 text-2xl font-bold text-foreground">
-            {helped ? 'You beat the craving 🌱' : 'That’s okay — try again next time'}
-          </h1>
-          
-          <div className="my-6 rounded-xl bg-muted/50 p-4 inline-block">
-            <p className="text-4xl font-black text-primary">
-              {cravingBefore} <span className="text-muted-foreground/50 text-2xl font-normal">→</span> {cravingAfter}
-            </p>
-            <p className="mt-1 text-sm font-medium text-muted-foreground">
-              {helped ? `Craving dropped by ${cravingBefore - cravingAfter} points 🎉` : 'No drop this time'}
-            </p>
-          </div>
-
-          <p className="text-muted-foreground mb-6">
-            {helped
-              ? 'Your craving dropped. That activity worked for you.'
-              : 'Some cravings are stubborn. Try a different activity next round.'}
-          </p>
-          
-          <Link to="/dashboard">
-            <Button>Back to dashboard</Button>
-          </Link>
-        </Card>
-      </div>
-    )
-  }
-
-  return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Craving SOS</h1>
-        <p className="mt-1 text-muted-foreground">
-          Tell me what's triggering you, and I'll give you a 2‑minute distraction.
-        </p>
-      </div>
-
-      {!activity && (
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Craving SOS</h1>
+          <p className="mt-1 text-muted-foreground">Tell me what's triggering you, and I'll guide you through it.</p>
+        </div>
         <Card>
           <label className="text-sm font-medium text-foreground">Current trigger</label>
           <div className="mt-3">
-            <TriggerSelector
-              selected={trigger ? [trigger] : []}
-              onChange={(t) => setTrigger(t[0] ?? '')}
-              single
-            />
+            <TriggerSelector selected={trigger ? [trigger] : []} onChange={(t) => setTrigger(t[0] ?? '')} single />
           </div>
           <label className="mt-6 block text-sm font-medium text-foreground">
-            How strong is the craving? ({cravingBefore}/10)
+            How strong is the craving? ({initialCraving}/10)
           </label>
           <input
             type="range"
             min={1}
             max={10}
-            value={cravingBefore}
-            onChange={(e) => setCravingBefore(Number(e.target.value))}
-            className="mt-2 w-full accent-emerald-600"
+            value={initialCraving}
+            onChange={(e) => {
+              setInitialCraving(Number(e.target.value))
+              setCurrentCraving(Number(e.target.value))
+            }}
+            className="mt-2 w-full accent-primary"
           />
-          <Button
-            className="mt-6 w-full"
-            size="lg"
-            disabled={!trigger || loading}
-            onClick={getActivity}
-          >
+          <Button className="mt-6 w-full" size="lg" disabled={!trigger || loading} onClick={getActivity}>
             <Sparkles className="h-4 w-4" />
-            {loading ? 'Finding…' : 'Give me a 2‑minute activity'}
+            {loading ? 'Finding…' : 'Start SOS Session'}
           </Button>
         </Card>
-      )}
+      </div>
+    )
+  }
 
-      {activity && (
+  if (stage === 'activity' && activity) {
+    return (
+      <div className="max-w-2xl mx-auto space-y-6">
         <Card className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-primary">
               {activity.type.replace('_', ' ')}
             </span>
-            <span className="text-xs text-muted-foreground">
-              ~{Math.round(activity.duration / 60)} min
-            </span>
+            <span className="text-xs text-muted-foreground">~{Math.round(activity.duration / 60)} min</span>
           </div>
 
           <h2 className="text-2xl font-bold text-foreground">{activity.title}</h2>
 
           {activity.type === 'meme' ? (
             <div className="space-y-3">
-              {memeLoading && (
-                <div className="flex h-64 items-center justify-center rounded-xl bg-muted">
-                  <p className="text-sm text-muted-foreground">Loading a meme…</p>
-                </div>
-              )}
+              {memeLoading && <div className="flex h-64 items-center justify-center rounded-xl bg-muted"><p className="text-sm text-muted-foreground">Loading a meme…</p></div>}
               {!memeLoading && meme && (
                 <>
-                  <img
-                    src={meme.url}
-                    alt={meme.title}
-                    className="max-h-80 w-full rounded-xl object-contain"
-                    loading="lazy"
-                  />
+                  <img src={meme.url} alt={meme.title} className="max-h-80 w-full rounded-xl object-contain" />
                   <p className="text-sm text-muted-foreground">{meme.title}</p>
                 </>
               )}
-              {!memeLoading && !meme && (
-                <p className="text-sm text-muted-foreground">
-                  Couldn’t load a meme — but here’s the idea: open{' '}
-                  <a
-                    className="text-primary underline"
-                    href="https://meme-api.com/gimme"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    a random meme
-                  </a>{' '}
-                  and laugh for a minute.
-                </p>
-              )}
               <Button variant="outline" size="sm" onClick={fetchMeme} disabled={memeLoading}>
-                <RefreshCw className="h-4 w-4" /> Another
+                <RefreshCw className="h-4 w-4" /> Another Meme
               </Button>
             </div>
           ) : (
-            <p className="text-foreground leading-relaxed whitespace-pre-line">
+            <p className="text-foreground leading-relaxed whitespace-pre-line text-lg">
               {activity.content}
             </p>
           )}
 
-          <div className="border-t border-border pt-4">
-            <label className="text-sm font-medium text-foreground">
-              Rate your craving now:{' '}
-              <span className="text-primary">{cravingAfter}/10</span>
-            </label>
-            <input
-              type="range"
-              min={1}
-              max={10}
-              value={cravingAfter}
-              onChange={(e) => setCravingAfter(Number(e.target.value))}
-              className="mt-2 w-full accent-emerald-600"
-            />
-            <Button className="mt-4 w-full" size="lg" onClick={complete}>
-              I’m done
+          <div className="flex gap-3 pt-4 border-t border-border">
+            <Button variant="outline" className="flex-1" onClick={getActivity} disabled={loading}>
+              <RefreshCw className="h-4 w-4 mr-2" /> {loading ? 'Loading...' : 'Different Activity'}
+            </Button>
+            <Button className="flex-1" onClick={() => setStage('rating')}>
+              I'm Done
             </Button>
           </div>
         </Card>
-      )}
-    </div>
-  )
+      </div>
+    )
+  }
+
+  if (stage === 'rating') {
+    return (
+      <div className="max-w-2xl mx-auto space-y-6 text-center">
+        <Card className="p-10 space-y-6">
+          <h2 className="text-2xl font-bold text-foreground">How do you feel now?</h2>
+          <p className="text-muted-foreground">Let's update your craving score.</p>
+          
+          <div className="py-6">
+            <p className="text-6xl font-black text-primary">{currentCraving}</p>
+            <p className="text-sm text-muted-foreground mt-2">out of 10</p>
+          </div>
+
+          <input
+            type="range"
+            min={1}
+            max={10}
+            value={currentCraving}
+            onChange={(e) => setCurrentCraving(Number(e.target.value))}
+            className="w-full accent-primary"
+          />
+
+          <Button size="lg" className="w-full mt-4" onClick={submitRating}>
+            Save Rating
+          </Button>
+        </Card>
+      </div>
+    )
+  }
+
+  if (stage === 'result') {
+    const helped = currentCraving < initialCraving
+    const isHighCraving = currentCraving >= 5
+
+    return (
+      <div className="max-w-2xl mx-auto space-y-6 text-center">
+        <Card className="p-10">
+          <CheckCircle2 className="mx-auto h-16 w-16 text-primary" />
+          <h1 className="mt-4 text-3xl font-bold text-foreground">
+            {helped ? 'You beat the craving 🌱' : 'That’s okay — keep trying'}
+          </h1>
+          
+          <div className="my-8 rounded-xl bg-muted/50 p-6 inline-block w-full max-w-xs mx-auto">
+            <p className="text-4xl font-black text-primary">
+              {initialCraving} <span className="text-muted-foreground/50 text-2xl font-normal">→</span> {currentCraving}
+            </p>
+            <p className="mt-2 text-sm font-medium text-muted-foreground">
+              {helped ? `Craving dropped by ${initialCraving - currentCraving} points 🎉` : 'No drop this time'}
+            </p>
+          </div>
+
+          <p className="text-muted-foreground mb-8">
+            {isHighCraving
+              ? "Your craving is still quite high. Don't give up — let's try one more activity to distract your mind."
+              : helped
+                ? "Great job. The activity worked and the craving is under control."
+                : "Some cravings are stubborn. Try a different approach next time."}
+          </p>
+          
+          <div className="flex flex-col gap-3">
+            {isHighCraving && (
+              <Button size="lg" onClick={continueSession}>
+                <RefreshCw className="mr-2 h-4 w-4" /> Continue Session
+              </Button>
+            )}
+            <Link to="/dashboard">
+              <Button variant={isHighCraving ? 'outline' : 'default'} size="lg" className="w-full">
+                <X className="mr-2 h-4 w-4" /> End Session
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+    )
+  }
+
+  return null
 }

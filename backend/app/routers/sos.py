@@ -10,7 +10,6 @@ from app.utils.activity_engine import recommend_activity
 
 router = APIRouter(prefix="/sos", tags=["sos"])
 
-
 @router.post("/recommend", response_model=ActivityOut)
 async def get_activity(
     data: SOSRequest,
@@ -18,7 +17,6 @@ async def get_activity(
 ):
     activity = recommend_activity(data.trigger, user.interests or [])
     return ActivityOut(**activity)
-
 
 @router.post("/complete", response_model=SOSResult)
 async def complete_sos(
