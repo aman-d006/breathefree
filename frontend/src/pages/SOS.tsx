@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Sparkles, RefreshCw, CheckCircle2, ArrowRight, X, Eye } from 'lucide-react'
+import { Sparkles, RefreshCw, CheckCircle2, X, Eye, Play } from 'lucide-react'
 import api, { type Activity } from '@/lib/api'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -39,17 +39,20 @@ export default function SOS() {
     if (activity?.type === 'meme') void fetchMeme()
   }, [activity])
 
-  const getActivity = async () => {
+  const getActivity = async (isContinuation = false) => {
     setLoading(true)
-    setShowAnswer(false) // Reset answer reveal
+    setShowAnswer(false)
     try {
+      // If it's a continuation, we pass the current (lower) craving as the new baseline
+      const baseline = isContinuation ? currentCraving : initialCraving
       const { data } = await api.post<Activity>('/sos/recommend', {
         trigger,
-        craving_before: currentCraving,
-        craving_after: currentCraving,
+        craving_before: baseline,
+        craving_after: baseline,
       })
       setActivity(data)
       setStage('activity')
+      if (isContinuation) setInitialCraving(currentCraving)
     } finally {
       setLoading(false)
     }
@@ -59,19 +62,11 @@ export default function SOS() {
     // Record the session in the backend
     await api.post('/sos/complete', {
       trigger,
-      craving_before: initialCraving, // Original craving
-      craving_after: currentCraving,   // Current rating
-    }).catch(() => {}) // Ignore network errors for the session log
+      craving_before: initialCraving,
+      craving_after: currentCraving,
+    }).catch(() => {})
     
     setStage('result')
-  }
-
-  const continueSession = () => {
-    // Loop back to get a new activity, keeping the current (lower) craving score
-    setActivity(null)
-    setMeme(null)
-    setInitialCraving(currentCraving) 
-    getActivity()
   }
 
   // Helper to extract the answer from the riddle content if it exists
@@ -115,7 +110,7 @@ export default function SOS() {
             }}
             className="mt-2 w-full accent-primary"
           />
-          <Button className="mt-6 w-full" size="lg" disabled={!trigger || loading} onClick={getActivity}>
+          <Button className="mt-6 w-full" size="lg" disabled={!trigger || loading} onClick={() => getActivity(false)}>
             <Sparkles className="h-4 w-4" />
             {loading ? 'Finding…' : 'Start SOS Session'}
           </Button>
@@ -158,7 +153,6 @@ export default function SOS() {
                 {question}
               </p>
               
-              {/* Riddle Answer Reveal Logic */}
               {answer && (
                 <div>
                   {!showAnswer ? (
@@ -176,11 +170,11 @@ export default function SOS() {
           )}
 
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-border mt-6">
-            <Button variant="outline" className="flex-1" onClick={getActivity} disabled={loading}>
-              <RefreshCw className="h-4 w-4 mr-2" /> {loading ? 'Loading...' : 'Another Activity'}
+            <Button variant="outline" className="flex-1" onClick={() => getActivity(false)} disabled={loading}>
+              <RefreshCw className="h-4 w-4 mr-2" /> {loading ? 'Loading...' : 'Different Activity'}
             </Button>
             <Button className="flex-1" onClick={() => setStage('rating')}>
-              I'm Done
+              <Play className="h-4 w-4 mr-2" /> Activity Finished
             </Button>
           </div>
         </Card>
@@ -248,8 +242,8 @@ export default function SOS() {
           
           <div className="flex flex-col gap-3">
             {isHighCraving && (
-              <Button size="lg" onClick={continueSession}>
-                <RefreshCw className="mr-2 h-4 w-4" /> Continue Session
+              <Button size="lg" onClick={() => getActivity(true)}>
+                <RefreshCw className="mr-2 h-4 w-4" /> I'm not done yet (Continue)
               </Button>
             )}
             <Link to="/dashboard">
