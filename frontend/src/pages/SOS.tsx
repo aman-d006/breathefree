@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Sparkles, RefreshCw, CheckCircle2, ArrowRight, X } from 'lucide-react'
+import { Sparkles, RefreshCw, CheckCircle2, ArrowRight, X, Eye } from 'lucide-react'
 import api, { type Activity } from '@/lib/api'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -19,6 +19,7 @@ export default function SOS() {
   const [meme, setMeme] = useState<Meme | null>(null)
   const [memeLoading, setMemeLoading] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [showAnswer, setShowAnswer] = useState(false)
 
   // Fetch meme if the activity type requires it
   const fetchMeme = async () => {
@@ -40,6 +41,7 @@ export default function SOS() {
 
   const getActivity = async () => {
     setLoading(true)
+    setShowAnswer(false) // Reset answer reveal
     try {
       const { data } = await api.post<Activity>('/sos/recommend', {
         trigger,
@@ -57,19 +59,32 @@ export default function SOS() {
     // Record the session in the backend
     await api.post('/sos/complete', {
       trigger,
-      craving_before: currentCraving,
-      craving_after: initialCraving, // We send the *current* state to the DB
+      craving_before: initialCraving, // Original craving
+      craving_after: currentCraving,   // Current rating
     }).catch(() => {}) // Ignore network errors for the session log
     
     setStage('result')
   }
 
   const continueSession = () => {
-    // Loop back to get a new activity
+    // Loop back to get a new activity, keeping the current (lower) craving score
     setActivity(null)
     setMeme(null)
-    setCurrentCraving(initialCraving) // Reset craving to the current lower level
+    setInitialCraving(currentCraving) 
     getActivity()
+  }
+
+  // Helper to extract the answer from the riddle content if it exists
+  const getSplitContent = (content: string) => {
+    const answerRegex = /\(Answer:\s*(.*?)\)/i
+    const match = content.match(answerRegex)
+    if (match) {
+      return {
+        question: content.replace(answerRegex, '').trim(),
+        answer: match[1]
+      }
+    }
+    return { question: content, answer: null }
   }
 
   // --- STAGES ---
@@ -110,6 +125,8 @@ export default function SOS() {
   }
 
   if (stage === 'activity' && activity) {
+    const { question, answer } = getSplitContent(activity.content)
+
     return (
       <div className="max-w-2xl mx-auto space-y-6">
         <Card className="space-y-4">
@@ -136,14 +153,31 @@ export default function SOS() {
               </Button>
             </div>
           ) : (
-            <p className="text-foreground leading-relaxed whitespace-pre-line text-lg">
-              {activity.content}
-            </p>
+            <div className="space-y-4">
+              <p className="text-foreground leading-relaxed whitespace-pre-line text-lg">
+                {question}
+              </p>
+              
+              {/* Riddle Answer Reveal Logic */}
+              {answer && (
+                <div>
+                  {!showAnswer ? (
+                    <Button variant="outline" onClick={() => setShowAnswer(true)}>
+                      <Eye className="mr-2 h-4 w-4" /> Reveal Answer
+                    </Button>
+                  ) : (
+                    <div className="rounded-lg bg-emerald-500/10 p-4 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-medium">
+                      Answer: {answer}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           )}
 
-          <div className="flex gap-3 pt-4 border-t border-border">
+          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-border mt-6">
             <Button variant="outline" className="flex-1" onClick={getActivity} disabled={loading}>
-              <RefreshCw className="h-4 w-4 mr-2" /> {loading ? 'Loading...' : 'Different Activity'}
+              <RefreshCw className="h-4 w-4 mr-2" /> {loading ? 'Loading...' : 'Another Activity'}
             </Button>
             <Button className="flex-1" onClick={() => setStage('rating')}>
               I'm Done
