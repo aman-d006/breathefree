@@ -14,11 +14,7 @@ ACTIVITIES: dict[str, list[dict]] = {
             "type": "riddle",
             "title": "Quick Riddle",
             "duration": 120,
-            "content": (
-                "I speak without a mouth and hear without ears. "
-                "I have no body but come alive with wind. What am I? "
-                "(Answer: an echo)"
-            ),
+            "content": "I speak without a mouth and hear without ears. I have no body but come alive with wind. What am I? (Answer: an echo)",
         },
         {
             "type": "mini_game",
@@ -31,6 +27,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "title": "Math Quickie",
             "duration": 60,
             "content": "What is 8 x 7? Subtract 16. Divide by 4. (Answer: 10)",
+        },
+        {
+            "type": "mini_game",
+            "title": "The 5-Item Test",
+            "duration": 90,
+            "content": "Look around the room. Find 5 things that are blue. Now find 5 things that start with the letter 'S'.",
         }
     ],
     "fitness": [
@@ -51,6 +53,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "title": "Wall Pushups",
             "duration": 60,
             "content": "Place hands on the wall at shoulder height. Do 15 pushups slowly. Focus on your breathing.",
+        },
+        {
+            "type": "exercise",
+            "title": "Calf Raises",
+            "duration": 60,
+            "content": "Stand up. Slowly raise your heels off the ground, hold for 2s, then lower. Repeat 20 times.",
         }
     ],
     "art": [
@@ -65,6 +73,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "title": "Doodle Your Craving",
             "duration": 120,
             "content": "Draw what your craving feels like right now. Abstract shapes, colors, jagged lines — no rules.",
+        },
+        {
+            "type": "doodle",
+            "title": "The 30-Circle Challenge",
+            "duration": 90,
+            "content": "Draw 30 small circles on a piece of paper. Now, try to turn each one into a different face (happy, sad, angry, etc.).",
         }
     ],
     "reading": [
@@ -74,6 +88,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "duration": 90,
             "content": "Write a six‑word story about this craving. Example: 'Cigarette whispered; I chose green tea.'",
         },
+        {
+            "type": "riddle",
+            "title": "Word Scramble",
+            "duration": 60,
+            "content": "Unscramble these words: 1. O K E B R 2. H E A L T 3. N I W (Answers: BROKE, HEALTH, WIN)",
+        }
     ],
     "music": [
         {
@@ -87,6 +107,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "title": "Name That Tune",
             "duration": 60,
             "content": "Think of 3 songs you love. Try to recall the first line of each one.",
+        },
+        {
+            "type": "mini_game",
+            "title": "Rhythm Tap",
+            "duration": 60,
+            "content": "Tap a simple rhythm on your desk (e.g., tap-tap-pause-tap). Repeat it 10 times, focusing only on the beat.",
         }
     ],
     "nature": [
@@ -96,6 +122,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "duration": 120,
             "content": "Name 5 things you see, 4 you touch, 3 you hear, 2 you smell, 1 you taste.",
         },
+        {
+            "type": "insight",
+            "title": "Nature Fact",
+            "duration": 60,
+            "content": "Did you know? Walking for just 15 minutes in a park reduces cortisol (stress hormone) levels significantly. If you can, step outside for a quick breath of fresh air.",
+        }
     ],
     "default": [
         {
@@ -115,6 +147,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "title": "Quick Grounding",
             "duration": 60,
             "content": "Press your feet firmly into the floor. Notice 3 physical sensations in your body right now.",
+        },
+        {
+            "type": "insight",
+            "title": "The 3-Minute Rule",
+            "duration": 60,
+            "content": "Cravings typically peak and then fade within 3 to 5 minutes. You just need to outlast this wave. You are doing it right now.",
         }
     ],
 }
@@ -126,8 +164,12 @@ TRIGGER_ACTIVITY_MAP: dict[str, list[str]] = {
     "after_meal": ["doodle", "breathing", "grounding"],
     "coffee": ["riddle", "mini_game"],
     "driving": ["breathing", "humming"],
-    "alcohol": ["breathing", "grounding"],
+    "alcohol": ["breathing", "grounding", "insight"],
     "habit": ["doodle", "micro_story", "exercise"],
+    "anxiety": ["breathing", "grounding", "insight"],
+    "anger": ["exercise", "breathing", "grounding"],
+    "fatigue": ["mini_game", "humming", "exercise"],
+    "celebration": ["insight", "micro_story", "breathing"],
 }
 
 

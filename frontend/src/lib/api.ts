@@ -64,8 +64,6 @@ export type WeeklyReport = {
   progress_score: number
 }
 
-// --- Constants ---
-
 export const TRIGGERS = [
   'stress',
   'boredom',
@@ -75,6 +73,10 @@ export const TRIGGERS = [
   'driving',
   'alcohol',
   'habit',
+  'anxiety',
+  'anger',
+  'fatigue',
+  'celebration',
 ] as const
 
 export const INTERESTS = [
