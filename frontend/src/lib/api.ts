@@ -17,7 +17,7 @@ api.interceptors.response.use(
     if (err.response?.status === 401) {
       localStorage.removeItem('bf_token')
       localStorage.removeItem('bf_user')
-      if (window.location.pathname !== '/login') {
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
         window.location.href = '/login'
       }
     }
@@ -27,6 +27,8 @@ api.interceptors.response.use(
 
 export default api
 
+// --- Types ---
+
 export type User = {
   id: number
   email: string
@@ -35,20 +37,6 @@ export type User = {
   interests: string[]
   cigs_per_day_before: number
   price_per_cig: number
-}
-
-export type WeeklyReport = {
-  total_episodes: number
-  avg_craving: number
-  episodes_by_day: Record<string, number>
-  trigger_counts: Record<string, number>
-  sos_helped: number
-  sos_total: number
-  progress_score: number
-  baseline_per_week: number
-  avoided: number
-  saved_amount: number
-  currency: string
 }
 
 export type DailyLog = {
@@ -65,6 +53,18 @@ export type Activity = {
   duration: number
   content: string
 }
+
+export type WeeklyReport = {
+  total_episodes: number
+  avg_craving: number
+  episodes_by_day: Record<string, number>
+  trigger_counts: Record<string, number>
+  sos_helped: number
+  sos_total: number
+  progress_score: number
+}
+
+// --- Constants ---
 
 export const TRIGGERS = [
   'stress',

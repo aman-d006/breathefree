@@ -1,9 +1,12 @@
 """
 Personalised craving SOS activity engine.
 
-Given a trigger + the user's interests, return a short (2–3 min) activity
-that is likely to distract them.
+Given a list of triggers + the user's interests, return a short (2–3 min) 
+activity that is likely to distract them. Uses randomization so the user 
+gets a different activity each time they ask for one.
 """
+
+import random
 
 ACTIVITIES: dict[str, list[dict]] = {
     "gaming": [
@@ -23,6 +26,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "duration": 90,
             "content": "Memorise these 6 emojis for 30s: 🐱 🍕 🚀 🌻 ⚡ 🎧. Then close your eyes and list them.",
         },
+        {
+            "type": "riddle",
+            "title": "Math Quickie",
+            "duration": 60,
+            "content": "What is 8 x 7? Subtract 16. Divide by 4. (Answer: 10)",
+        }
     ],
     "fitness": [
         {
@@ -37,6 +46,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "duration": 60,
             "content": "Inhale through nose 4s → hold 7s → exhale through mouth 8s. Repeat 4 cycles.",
         },
+        {
+            "type": "exercise",
+            "title": "Wall Pushups",
+            "duration": 60,
+            "content": "Place hands on the wall at shoulder height. Do 15 pushups slowly. Focus on your breathing.",
+        }
     ],
     "art": [
         {
@@ -45,6 +60,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "duration": 150,
             "content": "Draw a leaf without lifting your pen. Focus on the curve, not the result.",
         },
+        {
+            "type": "doodle",
+            "title": "Doodle Your Craving",
+            "duration": 120,
+            "content": "Draw what your craving feels like right now. Abstract shapes, colors, jagged lines — no rules.",
+        }
     ],
     "reading": [
         {
@@ -61,6 +82,12 @@ ACTIVITIES: dict[str, list[dict]] = {
             "duration": 90,
             "content": "Hum your favourite song for 90 seconds. Notice your chest vibration.",
         },
+        {
+            "type": "humming",
+            "title": "Name That Tune",
+            "duration": 60,
+            "content": "Think of 3 songs you love. Try to recall the first line of each one.",
+        }
     ],
     "nature": [
         {
@@ -83,42 +110,67 @@ ACTIVITIES: dict[str, list[dict]] = {
             "duration": 60,
             "content": "Open https://meme-api.com/gimme and laugh at one meme.",
         },
+        {
+            "type": "grounding",
+            "title": "Quick Grounding",
+            "duration": 60,
+            "content": "Press your feet firmly into the floor. Notice 3 physical sensations in your body right now.",
+        }
     ],
 }
 
 TRIGGER_ACTIVITY_MAP: dict[str, list[str]] = {
     "stress": ["breathing", "exercise", "grounding"],
-    "boredom": ["riddle", "mini_game", "meme", "humming"],
+    "boredom": ["riddle", "mini_game", "meme", "humming", "math_quickie"],
     "social": ["breathing", "micro_story", "grounding"],
     "after_meal": ["doodle", "breathing", "grounding"],
     "coffee": ["riddle", "mini_game"],
     "driving": ["breathing", "humming"],
     "alcohol": ["breathing", "grounding"],
-    "habit": ["doodle", "micro_story"],
+    "habit": ["doodle", "micro_story", "exercise"],
 }
 
 
-def recommend_activity(trigger: str, interests: list[str]) -> dict:
-    """Return the best matching activity for this trigger + user interests."""
-    preferred_types = TRIGGER_ACTIVITY_MAP.get(trigger.lower(), [])
+def recommend_activity(triggers: list[str], interests: list[str]) -> dict:
+    """
+    Returns a randomized matching activity based on a list of triggers and user interests.
+    This ensures the 'Different Activity' button actually rotates through new options.
+    """
+    if not triggers:
+        triggers = ["habit"]
 
-    # 1) Try matching an interest activity to the trigger
+    # Collect all preferred activity types from the selected triggers
+    preferred_types = set()
+    for trigger in triggers:
+        types = TRIGGER_ACTIVITY_MAP.get(trigger.lower(), [])
+        preferred_types.update(types)
+
+    # Build a pool of candidate activities
+    pool = []
+
+    # 1) Add activities matching the user's interests AND the trigger types
     for interest in interests:
         for act in ACTIVITIES.get(interest, []):
             if act["type"] in preferred_types:
-                return act
+                pool.append(act)
 
-    # 2) Try any activity from the user's interests
-    for interest in interests:
-        acts = ACTIVITIES.get(interest)
-        if acts:
-            return acts[0]
+    # 2) If we don't have enough, add any activity from the user's interests
+    if len(pool) < 3:
+        for interest in interests:
+            for act in ACTIVITIES.get(interest, []):
+                if act not in pool:
+                    pool.append(act)
 
-    # 3) Fallback: any activity matching the trigger
-    for acts in ACTIVITIES.values():
-        for act in acts:
-            if act["type"] in preferred_types:
-                return act
+    # 3) Fallback: add anything matching the trigger types
+    if not pool:
+        for acts in ACTIVITIES.values():
+            for act in acts:
+                if act["type"] in preferred_types:
+                    pool.append(act)
 
-    # 4) Hard fallback
-    return ACTIVITIES["default"][0]
+    # 4) Hard fallback: Default activities
+    if not pool:
+        pool = ACTIVITIES["default"]
+
+    # Return a random selection from the pool
+    return random.choice(pool)
