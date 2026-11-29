@@ -214,7 +214,7 @@ export default function SOS() {
               {answer && (
                 <div>
                   {!showAnswer ? (
-                    <Button variant="secondary" onClick={() => setShowAnswer(true)}>
+                    <Button variant="outline" onClick={() => setShowAnswer(true)}>
                       <Eye className="mr-2 h-4 w-4" /> Reveal Answer
                     </Button>
                   ) : (
