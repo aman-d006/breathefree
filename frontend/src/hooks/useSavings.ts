@@ -1,12 +1,16 @@
-const PRICE_PER_EPISODE = 20 // ₹ per cigarette/smoke — adjust to local price
-const BASELINE_PER_DAY = 10 // assume user used to smoke ~10/day before tracking
+type SavingsInput = {
+  episodesThisWeek: number
+  baselinePerDay: number
+  pricePerCig: number
+}
 
-export function useSavings(episodesThisWeek: number) {
-  const weekBaseline = BASELINE_PER_DAY * 7
+export function useSavings({ episodesThisWeek, baselinePerDay, pricePerCig }: SavingsInput) {
+  const weekBaseline = baselinePerDay * 7
   const avoided = Math.max(0, weekBaseline - episodesThisWeek)
   return {
     avoided,
-    saved: avoided * PRICE_PER_EPISODE,
+    saved: Math.round(avoided * pricePerCig),
     baseline: weekBaseline,
+    isPlaceholder: baselinePerDay === 10 && pricePerCig === 20,
   }
 }

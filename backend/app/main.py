@@ -1,19 +1,18 @@
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
-import app.models  # noqa: F401
+import app.models  # noqa: F401 (ensures all models are registered)
 from app.database import AsyncSessionLocal, Base, engine
 from app.models.push import PushSubscription
 from app.routers import auth, push, report, sos, tracking
 from app.utils.push_sender import send_push
 
-logger = logging.getLogger("breathefree")
+logger = logging.getLogger("letsunhook")
 logging.basicConfig(level=logging.INFO)
 
 scheduler = AsyncIOScheduler()
@@ -29,7 +28,7 @@ async def send_daily_reminders():
             send_push(
                 {"endpoint": s.endpoint, "keys": s.keys},
                 {
-                    "title": "BreatheFree 🌱",
+                    "title": "Let'sUnhook 🌱",
                     "body": "Time for your daily check‑in. How's the craving today?",
                     "url": "/track",
                 },
@@ -38,8 +37,11 @@ async def send_daily_reminders():
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # 1. Create database tables if they don't exist
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+    
+    # 2. Start the scheduler for daily reminders (20:00 UTC)
     scheduler.add_job(
         send_daily_reminders,
         "cron",
@@ -50,11 +52,14 @@ async def lifespan(_app: FastAPI):
     )
     scheduler.start()
     logger.info("Scheduler started — daily reminders at 20:00 UTC")
+    
     yield
+    
+    # 3. Shut down the scheduler gracefully when the app stops
     scheduler.shutdown(wait=False)
 
 
-app = FastAPI(title="BreatheFree API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Let'sUnhook API", version="0.2.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -77,4 +82,4 @@ app.include_router(push.router)
 
 @app.get("/")
 async def root():
-    return {"status": "ok", "service": "BreatheFree API", "version": "0.2.0"}
+    return {"status": "ok", "service": "Let'sUnhook API", "version": "0.2.0"}

@@ -1,5 +1,7 @@
+from datetime import datetime, timedelta
+
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -17,13 +19,37 @@ async def create_log(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    log = DailyLog(
-        user_id=user.id,
-        episodes=data.episodes,
-        triggers=data.triggers,
-        craving_intensity=data.craving_intensity,
+    now = datetime.utcnow()
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today_end = today_start + timedelta(days=1)
+
+    # Check if a log already exists for today
+    existing = await db.execute(
+        select(DailyLog).where(
+            and_(
+                DailyLog.user_id == user.id,
+                DailyLog.date >= today_start,
+                DailyLog.date < today_end,
+            )
+        )
     )
-    db.add(log)
+    log = existing.scalar_one_or_none()
+
+    if log:
+        # Update existing log for today
+        log.episodes = data.episodes
+        log.triggers = data.triggers
+        log.craving_intensity = data.craving_intensity
+    else:
+        # Create a new log
+        log = DailyLog(
+            user_id=user.id,
+            episodes=data.episodes,
+            triggers=data.triggers,
+            craving_intensity=data.craving_intensity,
+        )
+        db.add(log)
+
     await db.commit()
     await db.refresh(log)
     return LogOut.model_validate(log)

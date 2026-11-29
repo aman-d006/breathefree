@@ -1,13 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  Leaf,
-  LayoutDashboard,
-  PlusCircle,
-  LifeBuoy,
-  BarChart3,
-  LogOut,
-  Moon,
-  Sun,
+  LayoutDashboard, PlusCircle, LifeBuoy, BarChart3, LogOut, Moon, Sun, User as UserIcon
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
@@ -44,8 +37,8 @@ export default function Layout() {
       <header className="sticky top-0 z-30 border-b border-border glass">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/dashboard" className="flex items-center gap-2">
-            <Leaf className="h-6 w-6 text-primary" />
-            <span className="text-lg font-bold text-primary">BreatheFree</span>
+            <img src="/lu-icon.svg" alt="" className="h-7 w-7 rounded-md" />
+            <span className="text-lg font-bold text-primary">Let'sUnhook</span>
             <span
               key={streak.count}
               className={cn(
@@ -79,15 +72,21 @@ export default function Layout() {
 
           <div className="flex items-center gap-2">
             {user && (
-              <span className="hidden sm:inline text-sm text-muted-foreground">
+              <span className="hidden sm:inline text-sm text-muted-foreground mr-2">
                 Hi, {user.name.split(' ')[0]}
               </span>
             )}
+            <Link
+              to="/profile"
+              className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
+              title="Profile"
+            >
+              <UserIcon className="h-4 w-4" />
+            </Link>
             <button
               onClick={toggle}
               className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              aria-label="Toggle theme"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -95,14 +94,12 @@ export default function Layout() {
               onClick={logout}
               className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
               title="Log out"
-              aria-label="Log out"
             >
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Mobile nav — persistent, safe-area aware */}
         <nav className="md:hidden flex items-center justify-around border-t border-border bg-card pb-[env(safe-area-inset-bottom)]">
           {links.map(({ to, label, icon: Icon }) => (
             <NavLink

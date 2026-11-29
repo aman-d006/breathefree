@@ -1,13 +1,12 @@
-// Minimal service worker — required for Web Push.
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {}
-  const title = data.title || 'BreatheFree 🌱'
+  const title = data.title || "Let'sUnhook 🌱"
   const body = data.body || 'How are you feeling? Log your craving.'
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: '/leaf.svg',
-      badge: '/leaf.svg',
+      icon: '/lu-icon.svg',
+      badge: '/lu-icon.svg',
       data: { url: data.url || '/dashboard' },
     }),
   )

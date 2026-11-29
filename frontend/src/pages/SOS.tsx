@@ -68,13 +68,24 @@ export default function SOS() {
           <h1 className="mt-4 text-2xl font-bold text-foreground">
             {helped ? 'You beat the craving 🌱' : 'That’s okay — try again next time'}
           </h1>
-          <p className="mt-2 text-muted-foreground">
+          
+          <div className="my-6 rounded-xl bg-muted/50 p-4 inline-block">
+            <p className="text-4xl font-black text-primary">
+              {cravingBefore} <span className="text-muted-foreground/50 text-2xl font-normal">→</span> {cravingAfter}
+            </p>
+            <p className="mt-1 text-sm font-medium text-muted-foreground">
+              {helped ? `Craving dropped by ${cravingBefore - cravingAfter} points 🎉` : 'No drop this time'}
+            </p>
+          </div>
+
+          <p className="text-muted-foreground mb-6">
             {helped
               ? 'Your craving dropped. That activity worked for you.'
               : 'Some cravings are stubborn. Try a different activity next round.'}
           </p>
+          
           <Link to="/dashboard">
-            <Button className="mt-6">Back to dashboard</Button>
+            <Button>Back to dashboard</Button>
           </Link>
         </Card>
       </div>

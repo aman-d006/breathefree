@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Leaf } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import api, { INTERESTS } from '@/lib/api'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -15,11 +15,13 @@ export default function Register() {
     password: '',
     age: 25,
     interests: [] as string[],
+    cigs_per_day_before: 10,
+    price_per_cig: 20,
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const toggle = (i: string) =>
+  const toggleInterest = (i: string) =>
     setForm((f) => ({
       ...f,
       interests: f.interests.includes(i)
@@ -31,7 +33,7 @@ export default function Register() {
     e.preventDefault()
     setError('')
     if (form.interests.length === 0) {
-      setError('Pick at least one interest')
+      setError('Please pick at least one interest so we can personalize your SOS activities.')
       return
     }
     setLoading(true)
@@ -49,70 +51,167 @@ export default function Register() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <div className="flex items-center gap-2 mb-6">
-          <Leaf className="h-8 w-8 text-emerald-600" />
-          <h1 className="text-2xl font-bold text-emerald-900">Join BreatheFree</h1>
-        </div>
-        <form onSubmit={submit} className="space-y-4">
-          <Input
-            placeholder="Full name"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            required
-          />
-          <Input
-            type="email"
-            placeholder="you@example.com"
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            required
-          />
-          <Input
-            type="password"
-            placeholder="Password (min 6 chars)"
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            required
-            minLength={6}
-          />
-          <Input
-            type="number"
-            min={10}
-            max={100}
-            placeholder="Age"
-            value={form.age}
-            onChange={(e) => setForm({ ...form, age: Number(e.target.value) })}
-            required
-          />
+      <Card className="w-full max-w-lg p-8">
+        {/* Header */}
+        <div className="mb-8 flex items-start gap-4">
+          <img src="/lu-icon.svg" alt="" className="h-12 w-12 rounded-xl" />
           <div>
-            <p className="mb-2 text-sm font-medium text-gray-700">Interests</p>
-            <div className="flex flex-wrap gap-2">
-              {INTERESTS.map((i) => (
-                <button
-                  type="button"
-                  key={i}
-                  onClick={() => toggle(i)}
-                  className={cn(
-                    'rounded-full border px-3 py-1.5 text-sm font-medium capitalize transition',
-                    form.interests.includes(i)
-                      ? 'border-emerald-600 bg-emerald-600 text-white'
-                      : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-300',
-                  )}
-                >
-                  {i}
-                </button>
-              ))}
+            <h1 className="text-2xl font-bold text-foreground">Join Let'sUnhook</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Take the first step toward a healthier you.
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={submit} className="space-y-6">
+          {/* Basic Info */}
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="reg-name" className="mb-1.5 block text-sm font-medium text-foreground">
+                Full Name
+              </label>
+              <Input
+                id="reg-name"
+                placeholder="e.g. Alex Smith"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+                autoComplete="name"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="reg-email" className="mb-1.5 block text-sm font-medium text-foreground">
+                Email Address
+              </label>
+              <Input
+                id="reg-email"
+                type="email"
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                required
+                autoComplete="email"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="reg-password" className="mb-1.5 block text-sm font-medium text-foreground">
+                  Password
+                </label>
+                <Input
+                  id="reg-password"
+                  type="password"
+                  placeholder="Min. 6 characters"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                />
+              </div>
+              <div>
+                <label htmlFor="reg-age" className="mb-1.5 block text-sm font-medium text-foreground">
+                  Age
+                </label>
+                <Input
+                  id="reg-age"
+                  type="number"
+                  min={10}
+                  max={100}
+                  value={form.age}
+                  onChange={(e) => setForm({ ...form, age: Number(e.target.value) })}
+                  required
+                />
+              </div>
             </div>
           </div>
-          {error && <p className="text-sm text-rose-600">{error}</p>}
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Creating…' : 'Create account'}
+
+          {/* Quitting Stats */}
+          <div className="rounded-xl border border-border bg-muted/30 p-4">
+            <h3 className="mb-3 text-sm font-semibold text-foreground">Your Past Habits</h3>
+            <p className="mb-4 text-xs text-muted-foreground">We use this to calculate your real savings.</p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="reg-baseline" className="mb-1.5 block text-sm font-medium text-foreground">
+                  Cigarettes / day
+                </label>
+                <Input
+                  id="reg-baseline"
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={form.cigs_per_day_before}
+                  onChange={(e) =>
+                    setForm({ ...form, cigs_per_day_before: Number(e.target.value) })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="reg-price" className="mb-1.5 block text-sm font-medium text-foreground">
+                  Price per cig (₹)
+                </label>
+                <Input
+                  id="reg-price"
+                  type="number"
+                  min={0}
+                  max={500}
+                  step="0.5"
+                  value={form.price_per_cig}
+                  onChange={(e) =>
+                    setForm({ ...form, price_per_cig: Number(e.target.value) })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Interests */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-foreground">
+              What do you enjoy? <span className="text-muted-foreground font-normal">(Pick at least 1)</span>
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {INTERESTS.map((i) => {
+                const isSelected = form.interests.includes(i)
+                return (
+                  <button
+                    type="button"
+                    key={i}
+                    onClick={() => toggleInterest(i)}
+                    className={cn(
+                      'rounded-full border px-4 py-2 text-sm font-medium capitalize transition-all',
+                      isSelected
+                        ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                        : 'border-border bg-card text-foreground hover:border-primary/40',
+                    )}
+                  >
+                    {i}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {error && (
+            <div className="rounded-lg bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
+              {error}
+            </div>
+          )}
+
+          <Button type="submit" className="w-full" size="lg" disabled={loading}>
+            {loading ? 'Creating account…' : (
+              <>
+                Create account <ArrowRight className="ml-2 h-4 w-4" />
+              </>
+            )}
           </Button>
         </form>
-        <p className="mt-4 text-center text-sm text-gray-500">
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-emerald-600 hover:underline">
+          <Link to="/login" className="font-semibold text-primary hover:underline">
             Sign in
           </Link>
         </p>

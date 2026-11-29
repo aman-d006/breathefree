@@ -2,10 +2,12 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import Login from '@/pages/Login'
 import Register from '@/pages/Register'
+import Landing from '@/pages/Landing'
 import Dashboard from '@/pages/Dashboard'
 import Track from '@/pages/Track'
 import SOS from '@/pages/SOS'
 import Report from '@/pages/Report'
+import Profile from '@/pages/Profile'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const token = localStorage.getItem('bf_token')
@@ -17,6 +19,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route
@@ -30,8 +33,9 @@ export default function App() {
           <Route path="/track" element={<Track />} />
           <Route path="/sos" element={<SOS />} />
           <Route path="/report" element={<Report />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )

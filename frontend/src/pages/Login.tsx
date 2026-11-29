@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Leaf } from 'lucide-react'
 import api from '@/lib/api'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -32,33 +31,63 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
-        <div className="flex items-center gap-2 mb-6">
-          <Leaf className="h-8 w-8 text-emerald-600" />
-          <h1 className="text-2xl font-bold text-emerald-900">Welcome back</h1>
+        <div className="mb-6 flex items-center gap-3">
+          <img src="/lu-icon.svg" alt="" className="h-10 w-10 rounded-lg" />
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Welcome back</h1>
+            <p className="text-sm text-muted-foreground">
+              Sign in to Let'sUnhook
+            </p>
+          </div>
         </div>
+
         <form onSubmit={submit} className="space-y-4">
-          <Input
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div>
+            <label
+              htmlFor="login-email"
+              className="mb-1.5 block text-sm font-medium text-foreground"
+            >
+              Email
+            </label>
+            <Input
+              id="login-email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="login-password"
+              className="mb-1.5 block text-sm font-medium text-foreground"
+            >
+              Password
+            </label>
+            <Input
+              id="login-password"
+              type="password"
+              placeholder="Your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+          </div>
+
           {error && <p className="text-sm text-rose-600">{error}</p>}
-          <Button type="submit" className="w-full" disabled={loading}>
+
+          <Button type="submit" className="w-full" size="lg" disabled={loading}>
             {loading ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
-        <p className="mt-4 text-center text-sm text-gray-500">
+
+        <p className="mt-4 text-center text-sm text-muted-foreground">
           New here?{' '}
-          <Link to="/register" className="font-medium text-emerald-600 hover:underline">
+          <Link to="/register" className="font-medium text-primary hover:underline">
             Create an account
           </Link>
         </p>

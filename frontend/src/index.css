@@ -11,20 +11,20 @@
     --primary: 158 84% 39%;
     --primary-foreground: 0 0% 100%;
     --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted-foreground: 215 16% 40%;
     --border: 214 32% 91%;
     --radius: 0.75rem;
   }
 
   .dark {
     --background: 222 47% 6%;
-    --foreground: 210 40% 96%;
+    --foreground: 210 40% 98%;
     --card: 222 47% 9%;
-    --card-foreground: 210 40% 96%;
-    --primary: 158 84% 45%;
+    --card-foreground: 210 40% 98%;
+    --primary: 158 84% 50%;
     --primary-foreground: 222 47% 6%;
     --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
+    --muted-foreground: 215 25% 78%;
     --border: 217 33% 20%;
   }
 
@@ -32,6 +32,7 @@
     @apply border-border;
   }
 
+  /* Ensure the body actually uses the dark mode background */
   body {
     @apply bg-background text-foreground antialiased transition-colors duration-300;
     font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -43,6 +44,26 @@
       hsl(var(--muted) / 0.4)
     );
   }
+
+  /* Fix for browser auto-fill background (e.g. Chrome autocomplete) */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus, 
+  input:-webkit-autofill:active{
+      -webkit-box-shadow: 0 0 0 30px hsl(var(--background)) inset !important;
+      -webkit-text-fill-color: hsl(var(--foreground)) !important;
+      transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Dark-mode contrast boost for colored accents */
+  .dark .text-blue-600 { color: hsl(210 90% 72%); }
+  .dark .text-rose-600 { color: hsl(350 90% 72%); }
+  .dark .text-amber-600 { color: hsl(35 95% 65%); }
+  .dark .text-orange-600 { color: hsl(20 95% 68%); }
+  .dark .text-blue-700 { color: hsl(210 90% 78%); }
+  .dark .text-rose-700 { color: hsl(350 90% 78%); }
+  .dark .text-emerald-600 { color: hsl(158 75% 55%); }
+  .dark .text-emerald-700 { color: hsl(158 75% 62%); }
 }
 
 @layer utilities {

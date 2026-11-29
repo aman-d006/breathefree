@@ -50,6 +50,11 @@ async def weekly_report(
     avg_craving = craving_sum / len(logs) if logs else 0
     progress_score = max(0, min(100, 100 - total_episodes * 2))
 
+    # REAL savings calculation
+    baseline_per_week = user.cigs_per_day_before * 7
+    avoided = max(0, baseline_per_week - total_episodes)
+    saved_amount = round(avoided * user.price_per_cig, 2)
+
     return {
         "total_episodes": total_episodes,
         "avg_craving": round(avg_craving, 2),
@@ -58,4 +63,9 @@ async def weekly_report(
         "sos_helped": helped_count,
         "sos_total": len(sos_sessions),
         "progress_score": progress_score,
+        # NEW
+        "baseline_per_week": baseline_per_week,
+        "avoided": avoided,
+        "saved_amount": saved_amount,
+        "currency": "₹",
     }

@@ -14,6 +14,10 @@ class User(Base):
     age: Mapped[int] = mapped_column(Integer, nullable=False)
     interests: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
 
+    # NEW — baseline for savings calculation
+    cigs_per_day_before: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
+    price_per_cig: Mapped[float] = mapped_column(default=20.0, nullable=False)
+
     logs = relationship("DailyLog", back_populates="user", cascade="all, delete-orphan")
     sos_sessions = relationship(
         "SOSSession", back_populates="user", cascade="all, delete-orphan"

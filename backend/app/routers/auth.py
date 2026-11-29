@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.user import User
-from app.schemas.user import Token, UserCreate, UserLogin, UserOut
+from app.schemas.user import Token, UserCreate, UserLogin, UserOut, UserUpdate
 from app.utils.security import (
     create_access_token,
     get_password_hash,
@@ -27,6 +27,8 @@ async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
         name=data.name,
         age=data.age,
         interests=data.interests,
+        cigs_per_day_before=data.cigs_per_day_before,
+        price_per_cig=data.price_per_cig,
     )
     db.add(user)
     await db.commit()
@@ -50,3 +52,18 @@ async def login(data: UserLogin, db: AsyncSession = Depends(get_db)):
 @router.get("/me", response_model=UserOut)
 async def me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@router.patch("/me", response_model=UserOut)
+async def update_me(
+    data: UserUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if data.cigs_per_day_before is not None:
+        current_user.cigs_per_day_before = data.cigs_per_day_before
+    if data.price_per_cig is not None:
+        current_user.price_per_cig = data.price_per_cig
+    await db.commit()
+    await db.refresh(current_user)
+    return UserOut.model_validate(current_user)
