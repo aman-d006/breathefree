@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import api, { INTERESTS } from '@/lib/api'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -50,8 +50,15 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="w-full max-w-lg p-8">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 py-8">
+      {/* Back Button */}
+      <div className="w-full max-w-lg mb-4 flex justify-start">
+        <Link to="/" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
+        </Link>
+      </div>
+
+      <Card className="w-full max-w-lg p-6 sm:p-8">
         {/* Header */}
         <div className="mb-8 flex items-start gap-4">
           <img src="/lu-icon.svg" alt="" className="h-12 w-12 rounded-xl" />
@@ -200,10 +207,10 @@ export default function Register() {
             </div>
           )}
 
-          <Button type="submit" className="w-full" size="lg" disabled={loading}>
+          <Button type="submit" className="w-full h-12 text-lg" disabled={loading}>
             {loading ? 'Creating account…' : (
               <>
-                Create account <ArrowRight className="ml-2 h-4 w-4" />
+                Create account <ArrowRight className="ml-2 h-5 w-5" />
               </>
             )}
           </Button>
