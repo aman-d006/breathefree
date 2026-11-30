@@ -15,7 +15,8 @@ async def get_activity(
     data: SOSRequest,
     user: User = Depends(get_current_user),
 ):
-    activity = recommend_activity(data.triggers, user.interests or [])
+    # Pass the exclude_type here
+    activity = recommend_activity(data.triggers, user.interests or [], data.exclude_type)
     return ActivityOut(**activity)
 
 @router.post("/complete", response_model=SOSResult)
@@ -24,13 +25,12 @@ async def complete_sos(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    # Pick one random activity type from the triggers for logging purposes
     activity = recommend_activity(data.triggers, user.interests or [])
     helped = data.craving_after < data.craving_before
 
     session = SOSSession(
         user_id=user.id,
-        trigger=", ".join(data.triggers), # Log as comma-separated string
+        trigger=", ".join(data.triggers),
         activity_type=activity["type"],
         craving_before=data.craving_before,
         craving_after=data.craving_after,

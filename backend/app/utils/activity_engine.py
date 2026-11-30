@@ -173,10 +173,10 @@ TRIGGER_ACTIVITY_MAP: dict[str, list[str]] = {
 }
 
 
-def recommend_activity(triggers: list[str], interests: list[str]) -> dict:
+def recommend_activity(triggers: list[str], interests: list[str], exclude_type: str | None = None) -> dict:
     """
     Returns a randomized matching activity based on a list of triggers and user interests.
-    This ensures the 'Different Activity' button actually rotates through new options.
+    If exclude_type is provided, it removes that activity type from the pool to ensure rotation.
     """
     if not triggers:
         triggers = ["habit"]
@@ -214,5 +214,11 @@ def recommend_activity(triggers: list[str], interests: list[str]) -> dict:
     if not pool:
         pool = ACTIVITIES["default"]
 
-    # Return a random selection from the pool
+    # 5) Rotation Logic: Remove the previously used activity type
+    if exclude_type:
+        filtered_pool = [act for act in pool if act["type"] != exclude_type]
+        if filtered_pool:
+            pool = filtered_pool
+
+    # Return a random selection from the final pool
     return random.choice(pool)

@@ -70,15 +70,20 @@ export default function SOS() {
     )
   }
 
-  const getActivity = async (isContinuation = false) => {
+  const getActivity = async (isContinuation = false, isRotation = false) => {
     setLoading(true)
     setShowAnswer(false)
     try {
       const baseline = isContinuation ? currentCraving : initialCraving
+      
+      // NEW: Pass the current activity type as exclude_type if rotating
+      const excludeType = isRotation ? activity?.type : null
+
       const { data } = await api.post<Activity>('/sos/recommend', {
         triggers: selectedTriggers,
         craving_before: baseline,
         craving_after: baseline,
+        exclude_type: excludeType,
       })
       setActivity(data)
       setStage('activity')
@@ -159,7 +164,7 @@ export default function SOS() {
             />
           </div>
 
-          <Button className="w-full h-12 text-base sm:text-lg" disabled={selectedTriggers.length === 0 || loading} onClick={() => getActivity(false)}>
+          <Button className="w-full h-12 text-base sm:text-lg" disabled={selectedTriggers.length === 0 || loading} onClick={() => getActivity(false, false)}>
             <Sparkles className="mr-2 h-5 w-5 shrink-0" />
             {loading ? 'Finding…' : 'Start SOS Session'}
           </Button>
@@ -184,7 +189,8 @@ export default function SOS() {
           </div>
         </div>
 
-        <Card className="space-y-4 sm:space-y-6 shadow-md border-primary/20 p-4 sm:p-6">
+        {/* Key prop triggers the smooth animation when activity changes */}
+        <Card key={activity.title} className="space-y-4 sm:space-y-6 shadow-md border-primary/20 p-4 sm:p-6 animate-in slide-in-from-right-4 duration-300">
           <div className="flex items-center justify-between">
             <span className="rounded-full bg-primary/10 px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-primary">
               {activity.type.replace('_', ' ')}
@@ -230,7 +236,7 @@ export default function SOS() {
           )}
 
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-4 sm:pt-6 border-t border-border">
-            <Button variant="outline" className="flex-1 h-11 sm:h-12 text-sm sm:text-base" onClick={() => getActivity(false)} disabled={loading}>
+            <Button variant="outline" className="flex-1 h-11 sm:h-12 text-sm sm:text-base" onClick={() => getActivity(false, true)} disabled={loading}>
               <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} /> {loading ? 'Loading...' : 'Different Activity'}
             </Button>
             <Button className="flex-1 h-11 sm:h-12 text-sm sm:text-base" onClick={() => setStage('rating')}>
@@ -306,7 +312,7 @@ export default function SOS() {
           
           <div className="flex flex-col gap-3 mt-4 sm:mt-6">
             {isHighCraving && (
-              <Button size="lg" className="h-12 sm:h-14 text-base sm:text-lg" onClick={() => getActivity(true)}>
+              <Button size="lg" className="h-12 sm:h-14 text-base sm:text-lg" onClick={() => getActivity(true, false)}>
                 <RefreshCw className="mr-2 h-5 w-5" /> I'm not done yet (Continue)
               </Button>
             )}
