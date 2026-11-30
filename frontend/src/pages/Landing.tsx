@@ -247,6 +247,7 @@ export default function Landing() {
             </div>
 
             <nav className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+              <Link to="/about" className="transition hover:text-primary">About Us</Link>
               <Link to="/support" className="transition hover:text-primary">Support</Link>
               <Link to="/privacy" className="transition hover:text-primary">Privacy Policy</Link>
               <Link to="/terms" className="transition hover:text-primary">Terms of Service</Link>

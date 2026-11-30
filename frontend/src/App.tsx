@@ -11,6 +11,7 @@ import Profile from '@/pages/Profile'
 import Privacy from '@/pages/Privacy'
 import Terms from '@/pages/Terms'
 import Support from '@/pages/Support'
+import About from '@/pages/About'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const token = localStorage.getItem('bf_token')
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/support" element={<Support />} />
+        <Route path="/about" element={<About />} />
 
         {/* Protected App Routes */}
         <Route
